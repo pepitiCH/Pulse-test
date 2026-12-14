@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pulse</title>
+<meta name="claude:search" content="Pulse is a dark neon mobile web app for planning nights out. It has an agenda of parties with train timetable links, a plan to get home, shared expenses, a checklist and a small party diary. A discreet extra section holds health tools. Data stays in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#07040E;--ink:#F3E8FF;--mut:#B9A3DA;--a:#C084FC;--ar:192,132,252;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;background:var(--bg)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(var(--ar),.28),var(--bg) 55%)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;z-index:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#F0ABFC 0 1.2px,transparent 2px),radial-gradient(circle,#fff 0 .8px,transparent 1.4px);background-size:47px 53px,71px 61px,29px 37px;background-position:0 0,13px 21px,7px 3px}
+#v,nav{position:relative;z-index:1}
+#v{flex:1;overflow-y:auto;padding:12px 20px 20px}
+h1{margin:10px 0 0;font-size:30px;letter-spacing:-1px;color:var(--a);text-shadow:0 0 14px rgba(var(--ar),.9),0 0 34px rgba(var(--ar),.5)}
+.mut{color:var(--mut);font-size:14px;line-height:1.4;margin:8px 0 0}
+.lab{font-size:12px;letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.card{background:linear-gradient(160deg,rgba(var(--ar),.2),rgba(10,4,20,.9));border:1px solid rgba(var(--ar),.5);border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 0 18px rgba(var(--ar),.2)}
+.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none;width:100%;margin-top:10px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--a),#6D28D9);color:#fff;font:inherit;font-weight:700;box-shadow:0 0 16px rgba(var(--ar),.5);cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid rgba(var(--ar),.55);box-shadow:none;color:var(--ink)}
+input,textarea,select{width:100%;box-sizing:border-box;margin-top:8px;padding:11px 12px;border:1px solid rgba(var(--ar),.4);border-radius:12px;background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.row small{display:block;color:var(--mut)}
+.x{background:none;border:0;color:var(--mut);font:inherit;font-size:16px;cursor:pointer;padding:6px}
+.seg{display:flex;margin-top:12px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07)}
+.seg button{flex:1;padding:9px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--a),#6D28D9);color:#fff;font-weight:700;box-shadow:0 0 14px rgba(var(--ar),.6)}
+.chip{display:inline-block;font-size:13px;font-weight:700;border:1px solid;border-radius:999px;padding:3px 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px solid rgba(var(--ar),.5);border-radius:20px;background:linear-gradient(160deg,rgba(var(--ar),.22),rgba(10,4,20,.9));color:var(--ink);font:inherit;font-size:17px;font-weight:700;box-shadow:0 0 18px rgba(var(--ar),.2);cursor:pointer}
+.tile span{font-size:28px}
+.menu{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.ck{width:28px;height:28px;flex:none;border:1.5px solid var(--a);border-radius:8px;background:none;color:transparent;font-size:16px;cursor:pointer}
+.ck.on{background:var(--a);color:#fff;box-shadow:0 0 10px rgba(var(--ar),.8)}
+nav{display:flex;border-top:1px solid rgba(var(--ar),.4);background:linear-gradient(180deg,#140826,#05020A)}
+nav button{flex:1;padding:15px 0;border:0;border-top:2px solid transparent;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+nav button.on{color:var(--a);font-weight:700;border-top-color:var(--a);text-shadow:0 0 12px rgba(var(--ar),.9)}
+a{color:var(--a)}
+.pf{position:relative}.sug{position:absolute;left:0;right:0;z-index:5;margin-top:4px;border:1px solid rgba(var(--ar),.5);border-radius:12px;background:#140826;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.6)}.sug:empty{display:none}.sug button{display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.sug small{display:block;padding:8px 12px;color:var(--mut);font-size:12px}.bad{border-color:#FCA5A5!important}.ok{border-color:#86EFAC!important}.err{color:#FCA5A5;font-size:13px;margin:6px 0 0}.err:empty{display:none}
+.bm{transform-box:view-box;transform-origin:200px 74px;animation:rot 14s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.mer ellipse,.tw path{transform-box:fill-box;transform-origin:center}
+.mer ellipse{animation:mer 6s linear infinite}
+.mer ellipse:nth-child(2){animation-delay:-1.5s}.mer ellipse:nth-child(3){animation-delay:-3s}.mer ellipse:nth-child(4){animation-delay:-4.5s}
+@keyframes mer{0%,100%{transform:scaleX(1)}12.5%,87.5%{transform:scaleX(.92)}25%,75%{transform:scaleX(.71)}37.5%,62.5%{transform:scaleX(.38)}50%{transform:scaleX(.02)}}
+.fc rect{animation:fc 2.4s ease-in-out infinite}.fc rect:nth-child(2){animation-delay:-.5s}.fc rect:nth-child(3){animation-delay:-1s}.fc rect:nth-child(4){animation-delay:-1.5s}.fc rect:nth-child(5){animation-delay:-2s}
+@keyframes fc{0%,100%{opacity:0}50%{opacity:.9}}
+.tw path{animation:tw 2.8s ease-in-out infinite}.tw path:nth-child(2){animation-delay:-.7s}.tw path:nth-child(3){animation-delay:-1.4s}.tw path:nth-child(4){animation-delay:-2.1s}.tw path:nth-child(5){animation-delay:-.3s}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.gl{animation:gl 3s ease-in-out infinite}@keyframes gl{0%,100%{opacity:.25}50%{opacity:.55}}
+.fl{animation:fl 5s ease-in-out infinite}@keyframes fl{0%,90%,100%{opacity:0}94%{opacity:.14}}
+button,.btn,.tile{transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:active,.tile:active,.card.menu:active{transform:scale(.95);filter:brightness(1.3)}
+.tile:hover,.btn:hover{box-shadow:0 0 28px rgba(var(--ar),.8)}
+#v.enter>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+#v.enter>*:nth-child(2){animation-delay:.05s}#v.enter>*:nth-child(3){animation-delay:.1s}#v.enter>*:nth-child(4){animation-delay:.15s}#v.enter>*:nth-child(5){animation-delay:.2s}#v.enter>*:nth-child(6){animation-delay:.25s}#v.enter>*:nth-child(7){animation-delay:.3s}#v.enter>*:nth-child(8){animation-delay:.35s}
+@keyframes up{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.sp{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:9;transform:translate(-50%,-50%);animation:sp .6s ease-out forwards}
+@keyframes sp{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bm,.mer ellipse,.tw path,.gl,.fl{animation:none}.fc{display:none}#v.enter>*{animation:none}.sp{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="v"></div>
+<nav id="nav"></nav>
+</div>
+<script>
+const KEY="pulse.v1",$=s=>document.querySelector(s),enc=encodeURIComponent;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const def=()=>({prep:{mode:"",schema:"",doses:[],tests:[]},journal:[],codex:[],people:[],home:"",ev:[],ret:{last:"",phone:"",taxi:""},chk:["Clés","Téléphone chargé","Batterie externe","Pièce d’identité","Argent / carte"].map((t,i)=>({id:i+1,t,on:false})),car:[]});
+let S=def();try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(def(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let SC="home",J="pris",H="prep",RE=null,LK=null;
+const LV={ok:["✓ OK","#86EFAC"],pru:["▲ Prudence","#FCD34D"],evi:["✕ À éviter","#FCA5A5"]};
+const chip=l=>`<span class="chip" style="color:${LV[l][1]}">${LV[l][0]}</span>`;
+const fmt=t=>new Date(t).toLocaleString("fr-CH",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?m+" min":m<1440?Math.floor(m/60)+" h":Math.floor(m/1440)+" j"};
+const until=t=>{const m=Math.round((t-Date.now())/6e4);if(m<=0)return "passé";return "dans "+(m<60?m+" min":m<1440?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"):Math.floor(m/1440)+" j")};
+const cff=(f,t,d)=>"https://www.sbb.ch/fr?von="+enc(f)+"&nach="+enc(t)+(d?"&date=%22"+d+"%22":"");
+const tel=n=>"tel:"+n.replace(/[^\d+]/g,"");
+const dt=e=>new Date(e.date+"T"+(e.time||"20:00")).getTime();
+const nxt=()=>S.ev.filter(e=>dt(e)>Date.now()-108e5).sort((a,b)=>dt(a)-dt(b))[0];
+const when=e=>new Date(dt(e)).toLocaleDateString("fr-CH",{weekday:"short",day:"numeric",month:"short"})+(e.time?" · "+e.time:"");
+const seg=(cur,o,act="seg")=>`<div class="seg">${o.map(([v,n])=>`<button data-a="${act}" data-v="${v}" class="${cur==v?"on":""}">${n}</button>`).join("")}</div>`;
+const del=(a,i)=>`<button class="x" aria-label="Supprimer" data-a="${a}" data-i="${i}">✕</button>`;
+const back=(v,n)=>`<button class="x" data-a="go" data-v="${v}" style="font-size:14px;padding:6px 0">← ${n}</button>`;
+const tile=(k,i,n,s="")=>`<button class="tile" style="${s}" data-a="go" data-v="${k}"><span>${i}</span>${n}</button>`;
+const HERO=`<svg viewBox="0 0 400 170" width="100%" role="img" aria-label="Boule à facettes sur fond néon" style="display:block;border-radius:22px;border:1px solid rgba(255,61,174,.5);box-shadow:0 0 24px rgba(255,61,174,.3)"><defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A0F69"/><stop offset="1" stop-color="#0B0316"/></linearGradient><radialGradient id="hd" cx=".35" cy=".3"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C084FC"/><stop offset="1" stop-color="#3B0A6B"/></radialGradient></defs><rect width="400" height="170" fill="url(#hb)"/><g class="bm" opacity=".3"><path d="M200 74L520 64L520 84Z" fill="#FF3DAE"/><path d="M200 74L520 64L520 84Z" fill="#22D3EE" transform="rotate(60 200 74)"/><path d="M200 74L520 64L520 84Z" fill="#B388FF" transform="rotate(120 200 74)"/><path d="M200 74L520 64L520 84Z" fill="#FF3DAE" transform="rotate(180 200 74)"/><path d="M200 74L520 64L520 84Z" fill="#22D3EE" transform="rotate(240 200 74)"/><path d="M200 74L520 64L520 84Z" fill="#B388FF" transform="rotate(300 200 74)"/></g><path d="M200 0V28" stroke="#E9D5FF" stroke-width="2"/><circle class="gl" cx="200" cy="74" r="46" fill="#FF3DAE" opacity=".35"/><circle cx="200" cy="74" r="44" fill="url(#hd)"/><path d="M158 74H242M162 56H238M162 92H238M172 42H228M172 106H228" fill="none" stroke="#FFFFFF" stroke-opacity=".35"/><g fill="none" stroke="#FFFFFF" stroke-opacity=".4" class="mer"><ellipse cx="200" cy="74" rx="44" ry="44"/><ellipse cx="200" cy="74" rx="44" ry="44"/><ellipse cx="200" cy="74" rx="44" ry="44"/><ellipse cx="200" cy="74" rx="44" ry="44"/></g><g fill="#FFFFFF" class="fc"><rect x="176" y="58" width="5" height="5"/><rect x="212" y="48" width="5" height="5"/><rect x="194" y="86" width="5" height="5"/><rect x="222" y="76" width="5" height="5"/><rect x="182" y="98" width="5" height="5"/></g><g fill="#FFFFFF" class="tw"><path d="M60 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M330 60l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/><path d="M300 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M110 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M350 130l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g><rect class="fl" width="400" height="170" fill="#FFFFFF" opacity="0"/></svg>`;
+
+function home(){const e=nxt();return HERO+`<h1>Ce soir ?</h1>`+(e?`<div class="card"><div class="lab">Prochaine soirée</div><div style="font-size:20px;margin-top:6px"><b>${esc(e.title)}</b></div><p class="mut" style="color:var(--ink)">${until(dt(e))} · ${when(e)}${e.place?" · "+esc(e.place):""}</p><a class="btn" target="_blank" rel="noopener" href="${cff(S.home,e.place,e.date)}">Trajet (CFF)</a></div>`:`<div class="card"><p class="mut" style="margin:0">Rien de prévu pour l’instant.</p><button class="btn" data-a="go" data-v="soirees">Ajouter une soirée</button></div>`)+`<div class="tiles">${tile("soirees","🎉","Soirées")}${tile("retour","🌙","Retour")}${tile("budget","💸","Budget")}${tile("check","✅","Check-list")}${tile("carnet","📓","Carnet de soirée","grid-column:span 2")}</div>`}
+
+function soirees(){const L=[...S.ev].sort((a,b)=>dt(a)-dt(b));
+return `<h1>Soirées</h1><div class="card"><input id="et" placeholder="Nom de la soirée"><div class="pf"><input id="ep" data-pf="ev" autocomplete="off" placeholder="Lieu : cherche une gare ou une adresse"><div class="sug"></div></div><p id="pe" class="err"></p><div style="display:flex;gap:8px"><input type="date" id="ed" aria-label="Date"><input type="time" id="eh" aria-label="Heure"></div><input id="en" placeholder="Note (dress code, code de la porte…)"><button class="btn" data-a="addE">Ajouter</button></div>
+${L.length?"":`<p class="mut">Aucune soirée pour l’instant.</p>`}
+${L.map(e=>`<div class="card" style="${dt(e)<Date.now()-108e5?"opacity:.55":""}"><div class="row" style="margin:0"><span><b>${esc(e.title)}</b><small>${when(e)}${e.place?" · "+esc(e.place):""}</small></span>${del("delE",e.id)}</div>${e.note?`<p class="mut">${esc(e.note)}</p>`:""}<a class="btn" target="_blank" rel="noopener" href="${cff(S.home,e.place,e.date)}">Trajet (CFF)</a><button class="btn ghost" data-a="goRet" data-i="${e.id}">Plan de retour</button></div>`).join("")}`}
+
+function retour(){const e=S.ev.find(x=>x.id==RE)||nxt(),r=S.ret;let l="";
+if(e&&r.last){let t=new Date(e.date+"T"+r.last).getTime();if(r.last<"12:00")t+=864e5;l=`<p style="font-size:18px;margin:10px 0 0">Dernier transport : <b>${until(t)}</b></p>`}
+return back("home","Accueil")+`<h1>Retour</h1><p class="mut">${e?"Pour : "+esc(e.title):"Ajoute d’abord une soirée."}</p>
+<div class="card"><div class="lab">Dernier transport</div><input type="time" data-b="ret.last" value="${esc(r.last)}" aria-label="Heure du dernier transport">${l}${e&&e.place?`<a class="btn ghost" target="_blank" rel="noopener" href="${cff(e.place,S.home,e.date)}">Voir les CFF pour rentrer</a>`:""}</div>
+<div class="card"><div class="lab">Qui appeler</div><input type="tel" data-b="ret.phone" value="${esc(r.phone)}" placeholder="Contact de confiance"><a id="t1" class="btn" href="${tel(r.phone)}">Appeler mon contact</a><input type="tel" data-b="ret.taxi" value="${esc(r.taxi)}" placeholder="Taxi"><a id="t2" class="btn ghost" href="${tel(r.taxi)}">Appeler le taxi</a></div>`}
+
+function budget(){return `<h1>Budget</h1><p class="mut">Qui a avancé quoi, qui doit quoi.</p><div class="card"><input id="pn" placeholder="Nouvelle personne"><button class="btn" data-a="addP">Ajouter</button></div>
+${S.people.map((p,i)=>{const b=p.mv.reduce((s,m)=>s+m.a,0);return `<div class="card"><div class="row" style="margin:0"><b>${esc(p.name)}</b>${del("delP",i)}</div>
+<p class="mut" style="color:var(--ink)">${b>0?esc(p.name)+" te doit "+b.toFixed(2)+" CHF":b<0?"Tu dois "+(-b).toFixed(2)+" CHF à "+esc(p.name):"Quitte"}</p>
+<input id="am${i}" inputmode="decimal" placeholder="Montant (CHF)"><input id="no${i}" placeholder="Note">
+<button class="btn" data-a="mv" data-i="${i}" data-d="1">J’ai avancé</button><button class="btn ghost" data-a="mv" data-i="${i}" data-d="-1">Il·elle a avancé</button><button class="btn ghost" data-a="solde" data-i="${i}">Solder</button>
+${p.mv.slice(0,3).map(m=>`<div class="row"><span>${m.a>0?"+":""}${m.a.toFixed(2)}<small>${esc(m.n)} · ${fmt(m.t)}</small></span></div>`).join("")}</div>`}).join("")}`}
+
+function check(){return back("plus","Plus")+`<h1>Check-list</h1><p class="mut">Avant de partir.</p><div class="card">${S.chk.map(x=>`<div class="row"><button class="ck ${x.on?"on":""}" aria-pressed="${x.on}" aria-label="${esc(x.t)}" data-a="tg" data-i="${x.id}">✓</button><span style="flex:1">${esc(x.t)}</span>${del("delK",x.id)}</div>`).join("")}<input id="ck" placeholder="Ajouter un truc"><button class="btn" data-a="addK">Ajouter</button><button class="btn ghost" data-a="rst">Tout décocher</button></div>`}
+
+function carnet(){return `<h1>Carnet</h1><p class="mut">Un souvenir par soirée.</p><div class="card"><input id="kn" placeholder="Soirée"><select id="ks" aria-label="Note"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select><input id="ko" placeholder="Deux lignes de souvenir"><button class="btn" data-a="addN">Ajouter</button></div>
+${S.car.map(n=>`<div class="card"><div class="row" style="margin:0"><span><b>${esc(n.name)}</b> <span style="color:#FCD34D">${"★".repeat(n.star)+"☆".repeat(5-n.star)}</span><small>${fmt(n.t)}${n.note?" · "+esc(n.note):""}</small></span>${del("delN",n.id)}</div></div>`).join("")}`}
+
+function reglages(){return back("plus","Plus")+`<h1>Réglages</h1><div class="card"><div class="lab">Chez moi</div><div class="pf"><input data-pf="home" autocomplete="off" class="${S.home?"ok":""}" data-ok="${esc(S.home)}" value="${esc(S.home)}" placeholder="Cherche ta gare ou ton adresse"><div class="sug"></div></div><p class="mut">Choisis un résultat dans la liste, comme sur l’app CFF. Sert pour les trajets. Reste sur cet appareil.</p></div>`}
+
+function plus(){return `<h1>Plus</h1>${[["check","✅ Check-list"],["carnet","📓 Carnet de soirée"],["reglages","⚙️ Réglages"]].map(([k,n])=>`<button class="card menu" data-a="go" data-v="${k}">${n}</button>`).join("")}<button class="card menu" style="padding:24px 18px;font-size:22px;font-weight:700" data-a="go" data-v="sante">💊 Santé<small style="display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:4px">Prep · Journal · Codex</small></button>`}
+
+function prep(){const p=S.prep,l=p.doses[0];
+return `<div class="card"><div class="lab">Ma dose</div>
+<select data-b="prep.mode"><option value="">Mon mode…</option><option ${p.mode=="Quotidien"?"selected":""}>Quotidien</option><option ${p.mode=="À la demande"?"selected":""}>À la demande</option></select>
+<textarea rows="2" data-b="prep.schema" placeholder="Mon schéma, comme prescrit par mon médecin">${esc(p.schema)}</textarea>
+<button class="btn" data-a="dose">J’ai pris ma dose ✓</button>
+<p class="mut">${l?"Dernière prise : il y a "+ago(l)+" ("+fmt(l)+")":"Aucune prise notée pour l’instant."}</p>
+${p.doses.slice(0,4).map((t,i)=>`<div class="row"><span>${fmt(t)}</span>${del("delDose",i)}</div>`).join("")}</div>
+<div class="card"><div class="lab">Tests</div><input type="date" id="td" aria-label="Date du test"><input id="tn" placeholder="Note (labo, résultat…)"><button class="btn ghost" data-a="addTest">Ajouter un test</button>
+${p.tests.map((x,i)=>`<div class="row"><span>${esc(x.d)} · ${esc(x.n)}</span>${del("delTest",i)}</div>`).join("")}</div>
+<p class="mut">Pas de rappels ni de statut de protection dans cette version.</p>`}
+
+function journal(){const act=S.journal.filter(e=>e.k=="prevu"||e.t>Date.now()-864e5).map(e=>e.name.toLowerCase());
+const al=S.codex.filter(c=>act.some(n=>n.includes(c.a.toLowerCase()))&&act.some(n=>n.includes(c.b.toLowerCase())));
+const L=S.journal.filter(e=>e.k==J);
+return `${al.map(c=>`<div class="card" style="border-color:#FCD34D">⚠ À vérifier : ${esc(c.a)} + ${esc(c.b)} ${chip(c.lvl)}</div>`).join("")}
+${seg(J,[["pris","Pris"],["prevu","Prévu"]])}
+<div class="card"><input id="jn" placeholder="Produit"><input id="jo" placeholder="Note (dose, moment…)"><button class="btn" data-a="addJ">Ajouter</button></div>
+${L.length?"":`<p class="mut">Rien ici pour l’instant.</p>`}
+${L.map(e=>`<div class="card"><div class="row" style="margin:0"><span><b>${esc(e.name)}</b><small>${fmt(e.t)}${e.note?" · "+esc(e.note):""}</small></span>${del("delJ",e.id)}</div>${e.k=="prevu"?`<button class="btn ghost" data-a="toPris" data-i="${e.id}">Marquer comme pris</button>`:""}</div>`).join("")}`}
+
+function codex(){return `<p class="mut">Ton tableau d’interactions. Il est vide : remplis-le avec des sources fiables, Pulse ne l’invente pas.</p>
+<div class="card"><input id="ca" placeholder="Produit A"><input id="cb" placeholder="Produit B"><select id="cl"><option value="ok">✓ OK</option><option value="pru" selected>▲ Prudence</option><option value="evi">✕ À éviter</option></select><input id="cs" placeholder="Source (site, pharmacien…)"><button class="btn" data-a="addC">Ajouter la ligne</button></div>
+${S.codex.map(c=>`<div class="card"><div class="row" style="margin:0"><span><b>${esc(c.a)} + ${esc(c.b)}</b><small>${esc(c.src||"Source à ajouter")}</small></span>${del("delC",c.id)}</div><div style="margin-top:8px">${chip(c.lvl)}</div></div>`).join("")}
+<div class="card"><div class="lab">Sources utiles</div><p class="mut"><a href="https://combo.tripsit.me" target="_blank" rel="noopener">TripSit combos</a> · <a href="https://www.drgay.ch" target="_blank" rel="noopener">Dr Gay</a> · <a href="https://www.compendium.ch" target="_blank" rel="noopener">Compendium.ch</a><br>À vérifier avec ton pharmacien. En cas de doute, demande-lui.</p></div>`}
+
+function sante(){return back("plus","Plus")+`<h1>Santé</h1><p class="mut">Un coin à part, discret, rien que sur cet appareil.</p>${seg(H,[["prep","Prep"],["journal","Journal"],["codex","Codex"]],"hs")}`+({prep,journal,codex})[H]()}
+
+const M={home:0,soirees:1,retour:1,budget:2},AHs=["#FF3DAE","#22D3EE","#B388FF","#C084FC"],ARs=["255,61,174","34,211,238","179,136,255","192,132,252"];
+function render(){const a=$("#app"),k=SC in M?M[SC]:3;a.style.setProperty("--a",AHs[k]);a.style.setProperty("--ar",ARs[k]);
+const key=SC+H+(SC=="retour"?RE:""),vw=$("#v");vw.className="";vw.innerHTML=({home,soirees,retour,budget,plus,check,carnet,reglages,sante})[SC]();if(key!=LK){LK=key;void vw.offsetWidth;vw.className="enter"}
+const nv={home:"home",soirees:"soirees",retour:"soirees",budget:"budget"}[SC]||"plus";
+$("#nav").innerHTML=[["home","Accueil"],["soirees","Soirées"],["budget","Budget"],["plus","Plus"]].map(([k,n])=>`<button data-a="go" data-v="${k}" class="${k==nv?"on":""}">${n}</button>`).join("")}
+
+const ST="Lausanne|Lausanne-Flon|Lausanne, Ouchy|Pully|Pully-Nord|Lutry|Cully|Vevey|Clarens|Montreux|Villeneuve VD|Aigle|Bex|Morges|Renens VD|Prilly-Malley|Nyon|Rolle|Gland|Coppet|Yverdon-les-Bains|Payerne|Moudon|Palézieux|Vallorbe|Genève|Genève-Aéroport|Genève-Sécheron|Genève-Eaux-Vives|Fribourg/Freiburg|Bulle|Neuchâtel|La Chaux-de-Fonds|Le Locle|Sion|Sierre/Siders|Martigny|Monthey|Brig|Visp|Zermatt|Delémont|Porrentruy|Bern|Biel/Bienne|Thun|Interlaken Ost|Burgdorf|Langenthal|Zürich HB|Zürich Oerlikon|Zürich Stadelhofen|Zürich Flughafen|Winterthur|Baden|Aarau|Olten|Zug|Luzern|Schaffhausen|St. Gallen|Chur|Basel SBB|Basel Bad Bf|Solothurn|Liestal|Lugano|Bellinzona|Locarno|Chiasso".split("|"),AL={"Basel SBB":"bale cff bale basel gare","Bern":"berne","Luzern":"lucerne","Zürich HB":"zurich","Genève":"geneve cornavin","St. Gallen":"saint gall","Fribourg/Freiburg":"fribourg freiburg","Biel/Bienne":"bienne biel","Lausanne":"gare"};
+const nrm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
+function localFind(q){const n=nrm(q);if(n.length<2)return[];return ST.map(s=>{const t=nrm(s)+" "+(AL[s]||""),w=t.split(" ");let c=t.startsWith(n)?0:t.includes(n)?1:99;if(c==99){const d=Math.min(...w.map(x=>lev(n,x.slice(0,n.length))));if(d<=(n.length>5?2:1))c=2+d}return[c,s]}).filter(x=>x[0]<99).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1])}
+const jget=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),3500);try{return await (await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(t)}};
+async function findPlace(q){const [a,b]=await Promise.allSettled([jget("https://transport.opendata.ch/v1/locations?type=station&query="+enc(q)),jget("https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=address&limit=6&searchText="+enc(q))]);let l=[],live=0;if(a.status=="fulfilled"){live=1;l=l.concat((a.value.stations||[]).filter(x=>x.name).slice(0,3).map(x=>({n:x.name,i:"🚉"})))}if(b.status=="fulfilled"){live=1;l=l.concat((b.value.results||[]).map(x=>((x.attrs&&x.attrs.label)||"").replace(/<br\s*\/?>/gi,", ").replace(/<[^>]+>/g,"").trim()).filter(Boolean).map(n=>({n,i:"📍"})))}if(live)return{l,live};return{l:localFind(q).map(n=>({n,i:"🚉"})),live:0}}
+let PT;
+document.addEventListener("input",ev=>{const el=ev.target;if(!el.dataset||!el.dataset.pf)return;el.dataset.ok="";el.classList.remove("ok","bad");if(el.dataset.pf=="home"){S.home="";save()}clearTimeout(PT);const q=el.value;PT=setTimeout(async()=>{const box=el.parentNode.querySelector(".sug");if(q.trim().length<2){box.innerHTML="";return}const r=await findPlace(q);if(el.value!=q)return;box.innerHTML=r.l.map(s=>`<button type="button" data-pick="${esc(s.n)}">${s.i} ${esc(s.n)}</button>`).join("")+(r.l.length?"":`<small>Aucun résultat.</small>`)+(r.live?"":`<small>Principales gares seulement (hors ligne).</small>`)},250)});
+document.addEventListener("click",ev=>{const p=ev.target.closest("[data-pick]");if(!p)return;const w=p.closest(".pf"),el=w.querySelector("input");el.value=p.dataset.pick;el.dataset.ok=p.dataset.pick;el.classList.add("ok");w.querySelector(".sug").innerHTML="";if(el.dataset.pf=="home"){S.home=p.dataset.pick;save()}});
+document.addEventListener("focusout",ev=>{const el=ev.target;if(el.dataset&&el.dataset.pf){const w=el.parentNode;setTimeout(()=>{const s=w.querySelector(".sug");if(s)s.innerHTML=""},350)}});
+function burst(x,y){for(let i=0;i<7;i++){const s=document.createElement("i");s.className="sp";const g=i/7*6.283,d=34+Math.random()*22;s.style.cssText="left:"+x+"px;top:"+y+"px;--dx:"+Math.cos(g)*d+"px;--dy:"+Math.sin(g)*d+"px;background:"+["#FF3DAE","#22D3EE","#B388FF","#FFFFFF"][i%4];document.body.appendChild(s);setTimeout(()=>s.remove(),600)}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button[data-a]");if(!b)return;if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const r=b.getBoundingClientRect();burst(ev.clientX||r.left+r.width/2,ev.clientY||r.top+r.height/2)}const a=b.dataset.a,i=b.dataset.i,v=s=>$(s).value.trim();
+if(a=="go"){SC=b.dataset.v;$("#v").scrollTop=0}
+else if(a=="goRet"){RE=+i;SC="retour";$("#v").scrollTop=0}
+else if(a=="seg")J=b.dataset.v;
+else if(a=="hs")H=b.dataset.v;
+else if(a=="addE"){const t=v("#et"),d=$("#ed").value,pl=$("#ep"),pv=pl.value.trim();if(!t||!d)return;if(pv&&pl.dataset.ok!==pv){pl.classList.add("bad");$("#pe").textContent="Choisis un lieu dans la liste, comme sur l’app CFF.";return}S.ev.push({id:Date.now(),title:t,place:pv,date:d,time:$("#eh").value,note:v("#en")})}
+else if(a=="delE")S.ev=S.ev.filter(x=>x.id!=i);
+else if(a=="addP"){const n=v("#pn");if(!n)return;S.people.push({name:n,mv:[]})}
+else if(a=="mv"){const m=parseFloat($("#am"+i).value.replace(",","."));if(!(m>0))return;S.people[i].mv.unshift({a:m*b.dataset.d,n:v("#no"+i),t:Date.now()})}
+else if(a=="solde")S.people[i].mv=[];
+else if(a=="delP")S.people.splice(+i,1);
+else if(a=="tg"){const x=S.chk.find(q=>q.id==i);x.on=!x.on}
+else if(a=="addK"){const t=v("#ck");if(!t)return;S.chk.push({id:Date.now(),t,on:false})}
+else if(a=="delK")S.chk=S.chk.filter(x=>x.id!=i);
+else if(a=="rst")S.chk.forEach(x=>x.on=false);
+else if(a=="addN"){S.car.unshift({id:Date.now(),t:Date.now(),name:v("#kn")||"Soirée",star:+$("#ks").value,note:v("#ko")})}
+else if(a=="delN")S.car=S.car.filter(x=>x.id!=i);
+else if(a=="dose")S.prep.doses.unshift(Date.now());
+else if(a=="delDose")S.prep.doses.splice(+i,1);
+else if(a=="addTest"){const d=$("#td").value,n=v("#tn");if(!d&&!n)return;S.prep.tests.unshift({d:d||"—",n})}
+else if(a=="delTest")S.prep.tests.splice(+i,1);
+else if(a=="addJ"){const n=v("#jn");if(!n)return;S.journal.unshift({id:Date.now(),t:Date.now(),k:J,name:n,note:v("#jo")})}
+else if(a=="toPris"){const x=S.journal.find(q=>q.id==i);x.k="pris";x.t=Date.now()}
+else if(a=="delJ")S.journal=S.journal.filter(x=>x.id!=i);
+else if(a=="addC"){const x=v("#ca"),y=v("#cb");if(!x||!y)return;S.codex.unshift({id:Date.now(),a:x,b:y,lvl:$("#cl").value,src:v("#cs")})}
+else if(a=="delC")S.codex=S.codex.filter(x=>x.id!=i);
+save();render()});
+const bind=ev=>{const k=ev.target.dataset.b;if(!k)return;const p=k.split("."),l=p.pop();let o=S;p.forEach(x=>o=o[x]);o[l]=ev.target.value;save();if($("#t1"))$("#t1").href=tel(S.ret.phone);if($("#t2"))$("#t2").href=tel(S.ret.taxi)};
+document.addEventListener("input",bind);document.addEventListener("change",bind);
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => {
+      console.warn("Pulse : service worker non enregistré", err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
